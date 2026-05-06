@@ -88,19 +88,20 @@ void OnTick()
    // We read values from shift 1 (last closed candle)
    int shift = 1;
    
-   // CRT Pro Buffers
-   double crt_buy  = GetBufferValue(crt_handle, 0, shift);
-   double crt_sell = GetBufferValue(crt_handle, 1, shift);
+   // Safe read of all indicator buffers
+   double crt_buy, crt_sell, trend_score, liq_sweep, target_zone, current_atr;
    
-   // Trend Score Buffers
-   double trend_score = GetBufferValue(trend_handle, 0, shift);
+   if(!GetBufferSafe(crt_handle, 0, shift, crt_buy) ||
+      !GetBufferSafe(crt_handle, 1, shift, crt_sell) ||
+      !GetBufferSafe(trend_handle, 0, shift, trend_score) ||
+      !GetBufferSafe(liq_handle, 2, shift + 1, liq_sweep) ||
+      !GetBufferSafe(liq_handle, 4, shift, target_zone) ||
+      !GetBufferSafe(atr_handle, 0, shift, current_atr))
+     {
+      // Indicators not fully ready yet, do NOT update last_bar, try again next tick
+      return;
+     }
    
-   // Liquidity Zones Buffers (Sweep happens on c2, which is shift + 1)
-   double liq_sweep   = GetBufferValue(liq_handle, 2, shift + 1); // 1 = buy sweep, -1 = sell sweep
-   double target_zone = GetBufferValue(liq_handle, 4, shift); // Nearest opposite target
-   
-   // ATR for padding
-   double current_atr = GetBufferValue(atr_handle, 0, shift);
    if(current_atr == EMPTY_VALUE || current_atr <= 0) 
      {
       last_bar = current_bar;
