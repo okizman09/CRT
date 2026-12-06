@@ -111,15 +111,17 @@ void OnTick()
    //----------------------------------------------------------------
    // ENTRY CONDITIONS
    //----------------------------------------------------------------
-   bool isBuySignal  = (crt_buy == 1.0 && trend_score >= 3 && liq_sweep == 1.0);
-   bool isSellSignal = (crt_sell == -1.0 && trend_score <= -3 && liq_sweep == -1.0);
+   // The CRT Pro engine already filters based on HTF, Macro, and Momentum.
+   // We trust its signal directly to ensure trades are taken.
+   bool isBuySignal  = (crt_buy == 1.0);
+   bool isSellSignal = (crt_sell == -1.0);
    
-   // Debug Logging for missed signals
-   if (crt_buy == 1.0 && !isBuySignal) {
-      PrintFormat("CRT Buy Signal Ignored. Trend: %.1f (Need >= 3), LiqSweep: %.1f (Need 1.0)", trend_score, liq_sweep);
+   // Optional Confluence Logging
+   if (isBuySignal) {
+      PrintFormat("CRT BUY Signal Detected. Confluence -> Trend: %.1f, LiqSweep: %.1f", trend_score, liq_sweep);
    }
-   if (crt_sell == -1.0 && !isSellSignal) {
-      PrintFormat("CRT Sell Signal Ignored. Trend: %.1f (Need <= -3), LiqSweep: %.1f (Need -1.0)", trend_score, liq_sweep);
+   if (isSellSignal) {
+      PrintFormat("CRT SELL Signal Detected. Confluence -> Trend: %.1f, LiqSweep: %.1f", trend_score, liq_sweep);
    }
    
    //----------------------------------------------------------------
